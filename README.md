@@ -7,51 +7,77 @@ Variant D: Spring Boot + Spring Data REST
 
 ###  Start Infrastructure
 
+
 ```bash
 cd docker
 
 # Start PostgreSQL, Prometheus, Grafana, InfluxDB
+
 docker-compose up -d postgres prometheus grafana influxdb
 
 # Wait for PostgreSQL to initialize (check logs)
+
 docker-compose logs -f postgres
 The database will be automatically populated with test data via init.sql.
 
 1. Start a Variant
+
 # Variant A (Jersey) - Port 8081
+
 docker-compose --profile variant-a up -d
 
 # Variant C (Spring MVC) - Port 8082
+
 docker-compose --profile variant-c up -d
 
 # Variant D (Spring Data REST) - Port 8083
+
 docker-compose --profile variant-d up -d
+
 2. Run Load Tests
 cd jmeter
 
 # Run Scenario 1: READ-heavy
+
 jmeter -n -t scenarios/1-read-heavy.jmx \
+
   -Jtarget.host=localhost \
+
   -Jtarget.port=8081 \
+
   -l results/read-heavy-variant-a.jtl
 
+
 # Run Scenario 2: JOIN-filter
+
 jmeter -n -t scenarios/2-join-filter.jmx \
+
   -Jtarget.host=localhost \
+
   -Jtarget.port=8081 \
+
   -l results/join-filter-variant-a.jtl
 
 # Run Scenario 3: MIXED writes
+
 jmeter -n -t scenarios/3-mixed-writes.jmx \
+
   -Jtarget.host=localhost \
+
   -Jtarget.port=8081 \
+
   -l results/mixed-writes-variant-a.jtl
 
 # Run Scenario 4: HEAVY body
+
 jmeter -n -t scenarios/4-heavy-body.jmx \
+
   -Jtarget.host=localhost \
+
   -Jtarget.port=8081 \
+
   -l results/heavy-body-variant-a.jtl
+
 Project Structure
 rest-performance-benchmark/
 ├── pom.xml                         
@@ -209,16 +235,22 @@ sleep 30
 2. Test Variant A (Jersey)
 
 # Start Variant A
+
 docker-compose --profile variant-a up -d
 sleep 30  # Wait for startup
 
 # Run all scenarios
+
 cd jmeter
 for scenario in 1-read-heavy 2-join-filter 3-mixed-writes 4-heavy-body; do
   echo "Running $scenario on Variant A..."
+
   jmeter -n -t scenarios/${scenario}.jmx \
+
     -Jtarget.host=localhost \
+
     -Jtarget.port=8081 \
+
     -l results/${scenario}-variant-a.jtl \
     -e -o results/${scenario}-variant-a-report
 done
@@ -228,6 +260,7 @@ curl http://localhost:9091/metrics > results/metrics-variant-a.txt
 
 # Stop Variant A
 docker-compose --profile variant-a down
+
 3. Test Variant C (Spring MVC)
 
 # Start Variant C
@@ -238,9 +271,14 @@ sleep 30
 for scenario in 1-read-heavy 2-join-filter 3-mixed-writes 4-heavy-body; do
   echo "Running $scenario on Variant C..."
   jmeter -n -t scenarios/${scenario}.jmx \
+
     -Jtarget.host=localhost \
+
     -Jtarget.port=8082 \
+
     -l results/${scenario}-variant-c.jtl \
+
+
     -e -o results/${scenario}-variant-c-report
 done
 
@@ -279,22 +317,36 @@ Variant A (Jersey): http://localhost:9091/metrics (JMX Exporter) Variant C & D (
 Key metrics:
 
 jvm_memory_heap_used / jvm_memory_heap_max
+
 jvm_gc_collection_time_ms
+
 jvm_threads_current
+
 jvm_process_cpu_load
+
 hikari_active_connections / hikari_total_connections
+
 Grafana Dashboards
+
 Access: http://localhost:3000 (admin/admin)
+
 
 Pre-configured dashboards show:
 
 Heap memory usage
+
 GC activity
+
 Thread count
+
 CPU usage
+
 HikariCP connection pool metrics
+
 InfluxDB (JMeter Metrics)
+
 JMeter sends real-time metrics to InfluxDB:
+
 
 Request count
 Response times (p50, p95, p99)
